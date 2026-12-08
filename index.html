@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voice Invoice</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1b1f2a;--mut:#667;--acc:#1f4fd8;--bd:#d5d8e0;--bad:#c00000;--mic:#e8eefc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Arial,sans-serif;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 8px;color:var(--acc)}
+nav{display:flex;gap:6px;margin-bottom:10px}
+nav button{flex:1;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font:inherit;color:var(--tx)}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:bold;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:8px}.two{display:flex;gap:8px}.two>div{flex:1;min-width:0}
+input,textarea,select{width:100%;min-width:0;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:11px}
+textarea{min-height:70px}
+.mic{flex:0 0 48px;border:0;border-radius:8px;background:var(--mic);font-size:20px}
+.mic.on{background:var(--bad)}
+.btn{display:block;width:100%;border:1px solid var(--acc);border-radius:10px;padding:13px;font:inherit;font-weight:bold;background:transparent;color:var(--acc);margin-top:8px}
+.btn.alt{background:var(--mic);color:var(--tx);border-color:var(--bd)}
+.btn.sm{padding:8px;font-size:14px;color:var(--bad);border-color:var(--bd)}
+.it{border-top:1px solid var(--bd);margin-top:10px;padding-top:2px}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.h{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--bd);padding:10px 0}
+.h button{border:1px solid var(--bd);background:var(--bg);border-radius:6px;padding:6px 10px;font:inherit;margin-left:4px}
+.pg{display:none}.pg.on{display:block}
+#inv{background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;overflow:hidden}
+#inv .hd{padding:12px 16px;border-bottom:2px solid var(--ia,#222);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#inv .hd img{max-height:48px;max-width:50%}
+#inv .ti{text-align:right;font-size:12px}#inv .ti b{display:block;font-size:20px;letter-spacing:2px;color:var(--ia,#222)}
+#inv .bd{padding:14px 16px}
+#inv .meta{display:flex;gap:12px;justify-content:space-between;margin-bottom:12px}
+#inv .meta>div{flex:1;min-width:0;font-size:13px;word-wrap:break-word}
+#inv .k{font:bold 10px Arial;letter-spacing:1.5px;text-transform:uppercase;color:#777;margin:6px 0 2px}
+#inv table{width:100%;border-collapse:collapse;font-size:13px}
+#inv th{border-bottom:1.5px solid var(--ia,#222);font:bold 10px Arial;letter-spacing:1px;text-transform:uppercase;text-align:right;padding:6px 4px}
+#inv td{padding:8px 4px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+#inv th:first-child,#inv td:first-child{text-align:left;white-space:pre-line}
+#inv .tt{max-width:300px;margin:10px 0 0 auto}#inv .tt td{border:0;padding:4px}
+#inv .tt tr.big td{border-top:1.5px solid var(--ia,#222);border-bottom:1.5px solid var(--ia,#222);font-weight:bold;font-size:15px}
+#inv .badge{display:inline-block;font:bold 11px Arial;padding:3px 9px;border:1.5px solid currentColor;border-radius:3px}
+#inv .UNPAID{color:#a4161a}#inv .PAID{color:#1a7f37}#inv .PART{color:#b7791f}
+#inv .pay{border-top:1.5px solid var(--ia,#222);margin-top:14px;padding-top:8px;font-size:13px;white-space:pre-line}
+#inv .ft{font-size:11px;color:#666;margin-top:12px;text-align:center;white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+@page{size:A4;margin:10mm}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{height:auto}body{background:#fff;padding:0;font-size:13px}.wrap{max-width:none}.noprint,#ph,#ps,#toast{display:none!important}#pi{display:block!important}#inv{border:0;border-radius:0;break-inside:avoid;page-break-inside:avoid;overflow:visible}#inv .hd{padding:6px 10px}#inv .bd{padding:10px}#inv td{padding:5px 4px}#inv .tt td{padding:3px 4px}#inv .pay{margin-top:10px}#inv .ft{margin-top:8px}}
+</style></head><body><div class="wrap">
+<div class="noprint"><h1>Voice Invoice</h1>
+<nav><button data-p="pi" class="on">Invoice</button><button data-p="ph">History</button><button data-p="ps">Settings</button></nav></div>
+
+<div class="pg on" id="pi">
+<div class="noprint card">
+<div class="note" id="setup" style="margin:0 0 8px"></div>
+<div class="two"><div><label>Invoice No</label><input id="no"></div><div><label>Date</label><input id="date" type="date"></div></div>
+<label>Client Name</label><div class="row"><input id="client"><button class="mic" aria-label="Speak client name">🎤</button></div>
+<label>Bill To</label><div class="row"><input id="bill"><button class="mic" aria-label="Speak bill to">🎤</button></div>
+<div id="items"></div>
+<button class="btn alt" id="add">+ Add another item</button>
+<label>Payment / Deposit Received</label><div class="row"><input id="paid" inputmode="decimal"><button class="mic" data-n="1" aria-label="Speak payment">🎤</button></div>
+<div class="note" id="msg"></div>
+</div>
+<div id="inv"></div>
+<div class="noprint">
+<button class="btn" id="saveb">Save invoice</button>
+<button class="btn alt" id="share">Share invoice</button>
+<button class="btn alt" id="copy">Copy invoice text</button>
+<button class="btn alt" id="print">Save or share PDF</button>
+<button class="btn alt" id="next">Save and start next invoice</button>
+</div></div>
+
+<div class="pg noprint" id="ph"><div class="card"><div id="hist"></div></div></div>
+
+<div class="pg noprint" id="ps"><div class="card">
+<label>Business name</label><input id="s_name">
+<label>Address / contact details</label><textarea id="s_addr"></textarea>
+<label>Invoice accent colour</label><input id="s_accent" type="color" style="height:44px;padding:4px">
+<label>Logo</label><input id="logoF" type="file" accept="image/*">
+<button class="btn alt" id="logoX">Remove logo</button>
+<div class="two"><div><label>Tax ID label (e.g. VAT No, TIN)</label><input id="s_taxLabel"></div><div><label>Tax ID number</label><input id="s_taxId"></div></div>
+<label>Tax name on documents (e.g. VAT, GST)</label><input id="s_taxName">
+<div class="two"><div><label>Tax rate % (0 = no tax)</label><input id="s_taxRate" inputmode="decimal"></div><div><label>Currency code</label><input id="s_cur" maxlength="5"></div></div>
+<div class="two"><div><label>Deposit % (0 = none)</label><input id="s_dep" inputmode="decimal"></div><div><label>Voice language</label><input id="s_lang" placeholder="en-GB"></div></div>
+<div class="two"><div><label>Invoice prefix</label><input id="s_pre"></div><div><label>Next number</label><input id="s_next" inputmode="numeric"></div></div>
+<label>Bank / payment details</label><textarea id="s_bank" placeholder="Account name, bank, account no, mobile money..."></textarea>
+<label>Footer note</label><textarea id="s_foot"></textarea>
+<button class="btn" id="saves">Save settings</button>
+<p class="note">Everything is stored on this phone only.</p>
+</div></div>
+</div><div id="toast"></div>
+
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const SK="vi_settings",HK="vi_history";
+const load=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Could not save. Storage may be full.");return false}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isNaN(n)?0:n};
+const C=c=>(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const toast=t=>{const e=$("toast");e.textContent=t;e.className="show";setTimeout(()=>e.className="",2200)};
+const D={taxName:"Tax",accent:"#1f4fd8",name:"",addr:"",logo:"",taxId:"",taxLabel:"Tax ID",taxRate:"0",cur:"USD",dep:"0",bank:"",foot:"Thank you for your business.",lang:"en-GB",pre:"INV-",next:"1"};
+const F=["taxName","accent","name","addr","taxId","taxLabel","taxRate","cur","dep","bank","foot","lang","pre","next"];
+let S=Object.assign({},D,load(SK,{})),H=load(HK,[]),items=[];
+const mkNo=()=>S.pre+String(Math.max(1,parseInt(S.next,10)||1)).padStart(4,"0");
+const MAXI=8,PL={};
+const plug=n=>{const c=window.Capacitor;if(!c||!c.isNativePlatform||!c.isNativePlatform())return null;if(!PL[n])PL[n]=(c.Plugins&&c.Plugins[n])||(c.registerPlugin?c.registerPlugin(n):null);return PL[n]};
+const today=()=>new Date().toISOString().slice(0,10);
+
+function calc(){
+ let sub=0;const lines=items.map(it=>{const c=Math.round(num(it.q)*num(it.p)*100);sub+=c;return c});
+ const tax=Math.round(sub*num(S.taxRate)/100),tot=sub+tax,dep=Math.round(tot*num(S.dep)/100),paid=Math.round(num($("paid").value)*100);
+ return {lines,sub,tax,tot,dep,paid,bal:tot-paid,st:tot===0?"":(paid>=tot?"PAID":(paid>0?"PART PAID":"UNPAID"))};
+}
+function render(){
+ const k=calc(),cur=esc(S.cur),hasLogo=S.logo.indexOf("data:image/")===0;
+ $("setup").textContent=S.name?"":"First, open Settings and add your business details.";
+ let h='<div class="hd">'+(hasLogo?'<img src="'+S.logo+'" alt="">':'<b>'+esc(S.name)+'</b>')+'<div class="ti"><b>INVOICE</b>'+esc($("no").value)+'</div></div><div class="bd"><div class="meta"><div>'
+  +(hasLogo&&S.name?'<b>'+esc(S.name)+'</b><br>':'')+esc(S.addr).replace(/\n/g,"<br>")+(S.taxId?'<div class="k">'+esc(S.taxLabel)+'</div>'+esc(S.taxId):'')
+  +'</div><div style="text-align:right"><div class="k">Date</div>'+esc($("date").value)+'<div class="k">Status</div>'+(k.st?'<span class="badge '+(k.st==="PART PAID"?"PART":k.st)+'">'+k.st+'</span>':'')
+  +'</div></div><div class="meta"><div><div class="k">Billed to</div>'+esc($("bill").value)+'<div class="k">Client</div>'+esc($("client").value)+'</div></div>'
+  +'<table><tr><th>Description</th><th>Qty</th><th>Unit ('+cur+')</th><th>Total ('+cur+')</th></tr>';
+ items.forEach((it,i)=>{if(it.d||num(it.p))h+='<tr><td>'+esc(it.d)+'</td><td>'+esc(it.q)+'</td><td>'+C(Math.round(num(it.p)*100))+'</td><td>'+C(k.lines[i])+'</td></tr>'});
+ h+='</table><table class="tt"><tr><td>Subtotal</td><td>'+C(k.sub)+'</td></tr>';
+ if(num(S.taxRate)>0)h+='<tr><td>'+esc(S.taxName||"Tax")+' ('+esc(S.taxRate)+'%)</td><td>'+C(k.tax)+'</td></tr>';
+ h+='<tr><td>Total</td><td>'+C(k.tot)+'</td></tr>';
+ if(k.dep)h+='<tr><td>Deposit required ('+esc(S.dep)+'%)</td><td>'+C(k.dep)+'</td></tr>';
+ if(k.paid)h+='<tr><td>Received</td><td>'+C(k.paid)+'</td></tr>';
+ h+='<tr class="big"><td>Balance due ('+cur+')</td><td>'+C(k.bal)+'</td></tr></table>';
+ if(S.bank)h+='<div class="pay"><div class="k">Payment details</div>'+esc(S.bank)+'</div>';
+ h+='<div class="ft">'+esc(S.foot)+'</div></div>';
+ $("inv").style.setProperty("--ia",/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#1f4fd8");
+ $("inv").innerHTML=h;return k;
+}
+function text(){
+ const k=render();let t=(S.name?"*"+S.name+"*\n":"")+(S.taxId?S.taxLabel+": "+S.taxId+"\n":"")+"Invoice No: "+$("no").value+"\nDate: "+$("date").value+"\nClient: "+$("client").value+"\nBill To: "+$("bill").value+"\n\n";
+ items.forEach(it=>{if(it.d||num(it.p))t+=it.d+"\n  "+it.q+" x "+S.cur+" "+C(Math.round(num(it.p)*100))+" = "+C(Math.round(num(it.q)*num(it.p)*100))+"\n"});
+ t+="\nSubtotal: "+S.cur+" "+C(k.sub)+"\n";
+ if(num(S.taxRate)>0)t+=(S.taxName||"Tax")+" ("+S.taxRate+"%): "+S.cur+" "+C(k.tax)+"\n";
+ t+="Total: "+S.cur+" "+C(k.tot)+"\n";
+ if(k.dep)t+="Deposit required: "+S.cur+" "+C(k.dep)+"\n";
+ if(k.paid)t+="Received: "+S.cur+" "+C(k.paid)+"\n";
+ t+="*Balance due: "+S.cur+" "+C(k.bal)+"*\n"+(k.st?"Status: "+k.st+"\n":"");
+ if(S.bank)t+="\nPAYMENT DETAILS\n"+S.bank+"\n";
+ return t+"\nPlease use "+$("no").value+" as your payment reference.\n"+S.foot;
+}
+function drawItems(){
+ const box=$("items");box.innerHTML="";
+ items.forEach((it,i)=>{
+  const w=document.createElement("div");w.className="it";
+  w.innerHTML='<label>Item '+(i+1)+' description</label><div class="row"><textarea data-f="d" maxlength="120"></textarea><button class="mic" aria-label="Speak description">🎤</button></div>'
+   +'<div class="two"><div><label>Qty</label><input data-f="q" inputmode="decimal"></div><div><label>Unit price</label><div class="row"><input data-f="p" inputmode="decimal"><button class="mic" data-n="1" aria-label="Speak price">🎤</button></div></div></div>'
+   +(items.length>1?'<button class="btn sm" data-rm="'+i+'">Remove item '+(i+1)+'</button>':'');
+  w.querySelectorAll("[data-f]").forEach(el=>{el.value=it[el.dataset.f];el.addEventListener("input",()=>{it[el.dataset.f]=el.value;render()})});
+  box.appendChild(w);
+ });
+ $("add").disabled=items.length>=MAXI;$("add").textContent=items.length>=MAXI?"Maximum of 8 items reached (one A4 page)":"+ Add another item";
+}
+function newInv(){
+ $("no").value=mkNo();$("date").value=today();$("client").value="";$("bill").value="";$("paid").value="";
+ items=[{d:"",q:"1",p:""}];drawItems();render();
+}
+function saveInv(){
+ const no=$("no").value.trim();if(!no){toast("Add an invoice number");return false}
+ const k=calc(),rec={no,date:$("date").value,client:$("client").value,bill:$("bill").value,paid:$("paid").value,items:JSON.parse(JSON.stringify(items)),tot:k.tot,st:k.st,cur:S.cur,t:Date.now()};
+ const i=H.findIndex(x=>x.no===no);if(i>=0)H[i]=rec;else H.unshift(rec);
+ if(save(HK,H)){toast("Saved");drawHist();return true}return false;
+}
+function drawHist(){
+ const b=$("hist");b.innerHTML=H.length?"":'<div class="note">No saved invoices yet.</div>';
+ H.forEach((r,i)=>{
+  const d=document.createElement("div");d.className="h";
+  d.innerHTML='<div><b>'+esc(r.no)+'</b> '+esc(r.client)+'<div class="note">'+esc(r.date)+' · '+esc(r.cur)+' '+C(r.tot)+' · '+esc(r.st)+'</div></div><div><button data-o="'+i+'">Open</button><button data-x="'+i+'">Delete</button></div>';
+  b.appendChild(d);
+ });
+}
+function show(p){document.querySelectorAll(".pg").forEach(e=>e.classList.toggle("on",e.id===p));document.querySelectorAll("nav button").forEach(e=>e.classList.toggle("on",e.dataset.p===p));window.scrollTo(0,0)}
+
+// Voice: native plugin inside the app, browser dictation otherwise, phone keyboard mic as the fallback
+function mic(b){
+ const t=b.previousElementSibling,isN=b.dataset.n==="1",m=$("msg");
+ const end=()=>b.classList.remove("on");
+ const done=s=>{s=(s||"").trim();if(!s){m.textContent="Could not hear that. Try again.";return}
+  if(isN)t.value=String(num(s)||"");
+  else t.value=(t.tagName==="TEXTAREA"&&t.value)?t.value+" "+s:s.charAt(0).toUpperCase()+s.slice(1);
+  t.dispatchEvent(new Event("input",{bubbles:true}));m.textContent="Heard: "+s};
+ const P=plug("SpeechRecognition");
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ b.classList.add("on");m.textContent="Listening…";
+ if(P){P.requestPermissions().then(()=>P.start({language:S.lang,maxResults:1,partialResults:false,popup:false})).then(r=>done(r&&r.matches&&r.matches[0])).catch(()=>{m.textContent="Could not use the microphone. Check the app's microphone permission."}).then(end)}
+ else if(SR&&location.protocol!=="file:"){const r=new SR();r.lang=S.lang;r.onresult=e=>done(e.results[0][0].transcript);r.onerror=()=>{m.textContent="Could not hear that, or the microphone is blocked."};r.onend=end;try{r.start()}catch(e){end()}}
+ else{end();t.focus();m.textContent="Use the microphone on your phone keyboard to speak into this box."}
+}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.classList.contains("mic"))mic(b);
+ else if(b.dataset.rm!==undefined){items.splice(+b.dataset.rm,1);drawItems();render()}
+ else if(b.dataset.o!==undefined){const r=H[+b.dataset.o];$("no").value=r.no;$("date").value=r.date;$("client").value=r.client;$("bill").value=r.bill;$("paid").value=r.paid;items=JSON.parse(JSON.stringify(r.items));drawItems();render();show("pi")}
+ else if(b.dataset.x!==undefined){if(confirm("Delete this invoice?")){H.splice(+b.dataset.x,1);save(HK,H);drawHist()}}
+ else if(b.dataset.p)show(b.dataset.p);
+});
+["no","date","client","bill","paid"].forEach(i=>$(i).addEventListener("input",render));
+$("add").onclick=()=>{if(items.length>=MAXI)return;items.push({d:"",q:"1",p:""});drawItems();render()};
+$("saveb").onclick=saveInv;
+$("next").onclick=()=>{if(!saveInv())return;if($("no").value.trim()===mkNo()){S.next=String((parseInt(S.next,10)||1)+1);save(SK,S);$("s_next").value=S.next}newInv();window.scrollTo(0,0);toast("New invoice ready")};
+$("share").onclick=()=>{const t=text();const SH=plug("Share");if(SH)SH.share({text:t,dialogTitle:"Share invoice"}).catch(()=>{});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")};
+$("copy").onclick=()=>{const t=text();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Copy not allowed here"));else toast("Copy not available")};
+async function makePdf(){
+ const el=$("inv"),k=render(),name=(($("no").value+" "+$("client").value).trim().replace(/[^A-Za-z0-9 _-]/g,"").replace(/ +/g,"_"))||"Invoice";
+ const cv=await window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",windowWidth:900,onclone:d=>{
+  const st=d.createElement("style");
+  st.textContent="html,body{padding:0!important;background:#fff!important}.wrap{max-width:none!important}.noprint,#ph,#ps,#toast{display:none!important}#pi{display:block!important}#inv{width:794px!important;border:0!important;border-radius:0!important}#inv .hd{padding:10px 16px}#inv .bd{padding:12px 16px}#inv td{padding:6px 4px}#inv .tt td{padding:3px 4px}";
+  d.head.appendChild(st)}});
+ const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
+ let w=194,h=cv.height*w/cv.width;if(h>281){h=281;w=cv.width*h/cv.height}
+ pdf.addImage(cv.toDataURL("image/png"),"PNG",8,8,w,h);
+ const FS=plug("Filesystem"),SH=plug("Share");
+ if(FS&&SH){
+  const b64=pdf.output("datauristring").split(",")[1];
+  const r=await FS.writeFile({path:name+".pdf",data:b64,directory:"CACHE"});
+  await SH.share({title:name,dialogTitle:"Save or send invoice PDF",files:[r.uri]});
+ }else pdf.save(name+".pdf");
+}
+$("print").onclick=()=>{
+ if(!(window.html2canvas&&window.jspdf)){render();window.print();return}
+ toast("Making PDF…");
+ makePdf().catch(e=>{if(e&&/cancel/i.test(String(e.message||e)))return;toast("Could not make the PDF. Try again.")});
+};
+$("saves").onclick=()=>{F.forEach(k=>S[k]=$("s_"+k).value.trim());if(!S.cur)S.cur="USD";if(!S.lang)S.lang="en-GB";if(save(SK,S)){toast("Settings saved");if(!H.some(r=>r.no===$("no").value))$("no").value=mkNo();render()}};
+$("logoX").onclick=()=>{S.logo="";save(SK,S);render();toast("Logo removed")};
+$("logoF").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();
+  im.onload=()=>{const s=Math.min(1,400/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.logo=c.toDataURL("image/png");save(SK,S);render();toast("Logo added")};
+  im.onerror=()=>toast("Could not read that image");im.src=r.result};
+ r.readAsDataURL(f);
+};
+F.forEach(k=>$("s_"+k).value=S[k]);
+newInv();drawHist();
+})();
+</script></body></html>
